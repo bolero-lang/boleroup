@@ -12,6 +12,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"golang.org/x/sys/windows"
 )
 
 // linkDir points link at target, a path relative to link's directory.
@@ -25,7 +27,12 @@ func linkDir(link, target string) error {
 		return err
 	}
 	abs := filepath.Join(filepath.Dir(link), target)
-	out, err := exec.Command("cmd", "/c", "mklink", "/J", link, abs).CombinedOutput()
+	system, err := windows.GetSystemDirectory()
+	if err != nil {
+		return err
+	}
+	cmd := filepath.Join(system, "cmd.exe")
+	out, err := exec.Command(cmd, "/c", "mklink", "/J", link, abs).CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("mklink: %v: %s", err, strings.TrimSpace(string(out)))
 	}
